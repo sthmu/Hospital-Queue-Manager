@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Private Hospital Clinic{% endblock %}
+
+{% block main_class %}main{% endblock %}
+
+{% block content %}
+<div class="hero-section text-white py-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold mb-4">Welcome to Private Hospital Clinic</h1>
+        <p class="lead mb-4">Your trusted partner in healthcare excellence</p>
+        {% if not session.user_id %}
+            <div class="d-flex justify-content-center gap-3">
+                <a href="/register" class="btn btn-light btn-lg fw-bold">
+                    <i class="bi bi-person-plus"></i> Register as Patient
+                </a>
+                <a href="/login" class="btn btn-outline-light btn-lg fw-bold">
+                    <i class="bi bi-lock"></i> Login
+                </a>
+            </div>
+        {% else %}
+            <a href="/dashboard" class="btn btn-light btn-lg fw-bold">
+                <i class="bi bi-speedometer2"></i> Go to Dashboard
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="container my-5">
+    <h2 class="text-center mb-5 fw-bold">Why Choose Us?</h2>
+    <div class="row g-4">
+        <div class="col-md-3">
+            <div class="card h-100 text-center shadow-sm hover-lift">
+                <div class="card-body">
+                    <i class="bi bi-heart-pulse display-4 text-danger mb-3"></i>
+                    <h5 class="card-title">Expert Doctors</h5>
+                    <p class="card-text text-muted">Highly qualified and experienced medical professionals</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card h-100 text-center shadow-sm hover-lift">
+                <div class="card-body">
+                    <i class="bi bi-clock-history display-4 text-success mb-3"></i>
+                    <h5 class="card-title">24/7 Available</h5>
+                    <p class="card-text text-muted">Round-the-clock medical care and support</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card h-100 text-center shadow-sm hover-lift">
+                <div class="card-body">
+                    <i class="bi bi-shield-check display-4 text-primary mb-3"></i>
+                    <h5 class="card-title">Safe & Secure</h5>
+                    <p class="card-text text-muted">Your health data is protected and confidential</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card h-100 text-center shadow-sm hover-lift">
+                <div class="card-body">
+                    <i class="bi bi-briefcase display-4 text-info mb-3"></i>
+                    <h5 class="card-title">Easy Appointments</h5>
+                    <p class="card-text text-muted">Book appointments with just a few clicks</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Services Section -->
+<div class="bg-light py-5">
+    <div class="container">
+        <h2 class="text-center mb-5 fw-bold">Our Services</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="service-card p-4 rounded-3 border-0 bg-white shadow-sm">
+                    <h5 class="mb-3 fw-bold text-primary">Cardiology</h5>
+                    <p>Expert heart and cardiovascular specialists with state-of-the-art diagnostic equipment.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="service-card p-4 rounded-3 border-0 bg-white shadow-sm">
+                    <h5 class="mb-3 fw-bold text-success">Orthopedics</h5>
+                    <p>Specialized bone and joint care with minimally invasive surgical procedures.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="service-card p-4 rounded-3 border-0 bg-white shadow-sm">
+                    <h5 class="mb-3 fw-bold text-info">General Medicine</h5>
+                    <p>Comprehensive health check-ups and treatment for common illnesses.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CTA Section -->
+<div class="container my-5">
+    <div class="row align-items-center">
+        <div class="col-md-6">
+            <h3 class="fw-bold mb-4">Ready to Book Your Appointment?</h3>
+            <p class="text-muted mb-4">Join thousands of satisfied patients who have trusted us with their healthcare needs. Register today and experience the difference.</p>
+            {% if not session.user_id %}
+                <a href="/register" class="btn btn-primary btn-lg fw-bold">
+                    <i class="bi bi-arrow-right"></i> Get Started
+                </a>
+            {% endif %}
+        </div>
+        <div class="col-md-6 text-center">
+            <i class="bi bi-hospital display-1 text-primary opacity-50"></i>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hero-section {
+        min-height: 400px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .hover-lift {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .hover-lift:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important;
+    }
+    
+    .service-card {
+        transition: all 0.3s ease;
+    }
+    
+    .service-card:hover {
+        transform: translateX(5px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1) !important;
+    }
+</style>
+{% endblock %}

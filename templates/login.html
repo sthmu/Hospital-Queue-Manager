@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - Private Hospital Clinic{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white text-center py-4">
+                    <h3 class="mb-0"><i class="bi bi-lock"></i> Login</h3>
+                </div>
+                <div class="card-body p-5">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label for="username" class="form-label fw-bold">Username</label>
+                            <input type="text" class="form-control" id="username" name="username" required autofocus>
+                            <small class="text-muted d-block mt-2">
+                                Try: <code>admin1</code>, <code>admin2</code>, <code>patient1</code>, <code>doctor1</code>
+                            </small>
+                        </div>
+                        <div class="mb-4">
+                            <label for="password" class="form-label fw-bold">Password</label>
+                            <input type="password" class="form-control" id="password" name="password" required>
+                            <small class="text-muted d-block mt-2">
+                                Password: <code>admin1pass</code>, <code>admin2pass</code>, <code>patientpass</code>, <code>doctorpass</code>
+                            </small>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 fw-bold">
+                            <i class="bi bi-box-arrow-in-right"></i> Login
+                        </button>
+                    </form>
+                    <hr>
+                    <p class="text-center text-muted mb-0">
+                        Don't have an account? <a href="/register" class="fw-bold">Register here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

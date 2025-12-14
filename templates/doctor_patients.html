@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}My Patients - Private Hospital Clinic{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="mb-5 fw-bold">
+        <i class="bi bi-file-medical"></i> My Patients
+    </h1>
+    
+    {% if patients %}
+        <div class="row g-4">
+            {% for patient in patients %}
+                <div class="col-md-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">{{ patient.user.full_name }}</h5>
+                        </div>
+                        <div class="card-body">
+                            <p><strong><i class="bi bi-envelope"></i> Email:</strong> {{ patient.user.email }}</p>
+                            <p><strong><i class="bi bi-telephone"></i> Phone:</strong> {{ patient.user.phone or 'Not provided' }}</p>
+                            <p><strong><i class="bi bi-cake2"></i> Age:</strong> {{ patient.age or 'Not specified' }}</p>
+                            <p><strong><i class="bi bi-person"></i> Gender:</strong> {{ patient.gender or 'Not specified' }}</p>
+                            <p><strong><i class="bi bi-geo-alt"></i> Address:</strong> {{ patient.address or 'Not specified' }}</p>
+                            {% if patient.medical_history %}
+                                <p><strong><i class="bi bi-heart-pulse"></i> Medical History:</strong><br>
+                                   <small>{{ patient.medical_history }}</small></p>
+                            {% endif %}
+                        </div>
+                        <div class="card-footer bg-light text-muted small">
+                            <i class="bi bi-clock-history"></i> Registered: {{ patient.created_at.strftime('%b %d, %Y') }}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> You have no patients assigned yet. Contact the admin to assign patients to your profile.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

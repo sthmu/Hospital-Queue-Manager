@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% block title %}Payment Slip - Private Hospital Clinic{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <a href="javascript:history.back()" class="btn btn-outline-secondary mb-3">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+            <!-- Payment Slip -->
+            <div class="card shadow-lg border-success">
+                <!-- Header -->
+                <div class="card-header bg-gradient text-white text-center py-4" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+                    <i class="bi bi-check-circle" style="font-size: 2.5rem;"></i>
+                    <h3 class="mt-3 mb-0">Payment Successful</h3>
+                    <p class="mb-0 mt-2">Receipt of Payment</p>
+                </div>
+                
+                <!-- Slip Content -->
+                <div class="card-body p-5">
+                    <!-- Hospital Header -->
+                    <div class="text-center border-bottom pb-4 mb-4">
+                        <h4 class="fw-bold mb-1">Private Hospital Clinic</h4>
+                        <p class="text-muted mb-0">Patient Care Since 1995</p>
+                        <p class="text-muted small">Contact: +91-XXXX-XXXX-XX | Email: info@hospital.com</p>
+                    </div>
+                    
+                    <!-- Transaction ID and Date -->
+                    <div class="row mb-4">
+                        <div class="col-6">
+                            <strong class="text-muted">Transaction ID</strong><br>
+                            <span class="font-monospace fw-bold">{{ payment.transaction_id }}</span>
+                        </div>
+                        <div class="col-6 text-end">
+                            <strong class="text-muted">Payment Date</strong><br>
+                            <span class="fw-bold">{{ payment.payment_date }}</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Patient & Appointment Details -->
+                    <div class="border rounded p-3 mb-4 bg-light">
+                        <h6 class="fw-bold mb-3">
+                            <i class="bi bi-person-badge"></i> Patient & Appointment Details
+                        </h6>
+                        <div class="row mb-2">
+                            <div class="col-5 text-muted">Token Number:</div>
+                            <div class="col-7 fw-bold">{{ payment.token_number }}</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-5 text-muted">Doctor:</div>
+                            <div class="col-7 fw-bold">Dr. {{ payment.doctor_name }}</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-5 text-muted">Appointment Date:</div>
+                            <div class="col-7 fw-bold">{{ payment.appointment_date }}</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-5 text-muted">Appointment Time:</div>
+                            <div class="col-7 fw-bold">{{ payment.appointment_time }}</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Payment Details -->
+                    <div class="border rounded p-3 mb-4 bg-light">
+                        <h6 class="fw-bold mb-3">
+                            <i class="bi bi-receipt"></i> Payment Details
+                        </h6>
+                        <div class="row mb-2">
+                            <div class="col-5 text-muted">Description:</div>
+                            <div class="col-7 fw-bold">Appointment Consultation Fee</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-5 text-muted">Payment Method:</div>
+                            <div class="col-7 fw-bold text-capitalize">
+                                {% if payment.payment_method == 'cash' %}
+                                    💵 Cash at Hospital
+                                {% elif payment.payment_method == 'card' %}
+                                    💳 Credit/Debit Card
+                                {% elif payment.payment_method == 'upi' %}
+                                    📱 UPI
+                                {% else %}
+                                    🏦 Online Transfer
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="row border-top pt-2 mt-2">
+                            <div class="col-5">
+                                <strong class="text-muted">Total Amount:</strong>
+                            </div>
+                            <div class="col-7 text-end">
+                                <h5 class="mb-0 fw-bold text-success">₹ {{ "%.2f"|format(payment.amount) }}</h5>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Status -->
+                    <div class="alert alert-success border-2 border-success text-center">
+                        <i class="bi bi-check-circle"></i>
+                        <strong> Payment Status: COMPLETED</strong>
+                    </div>
+                    
+                    <!-- Important Notes -->
+                    <div class="alert alert-info">
+                        <h6 class="fw-bold mb-2">
+                            <i class="bi bi-info-circle"></i> Important Information
+                        </h6>
+                        <ul class="mb-0 small">
+                            <li>Please keep this receipt for your records</li>
+                            <li>Arrive 10-15 minutes before your appointment time</li>
+                            <li>Bring your ID and this receipt to the hospital</li>
+                            <li>For cancellations, contact the hospital 24 hours in advance</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Footer -->
+                    <div class="text-center text-muted small border-top pt-3 mt-4">
+                        <p class="mb-1">This is a digital receipt generated by Private Hospital Clinic</p>
+                        <p class="mb-0">For queries, contact: support@hospital.com | Ph: +91-XXXX-XXXX-XX</p>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="card-footer bg-light p-4">
+                    <div class="d-grid gap-2">
+                        <button onclick="window.print()" class="btn btn-outline-primary btn-lg fw-bold">
+                            <i class="bi bi-printer"></i> Print Receipt
+                        </button>
+                        <a href="/patient/tokens" class="btn btn-primary btn-lg fw-bold">
+                            <i class="bi bi-check-lg"></i> Back to My Appointments
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Print Tip -->
+            <div class="alert alert-light mt-4 text-center">
+                <small>
+                    <i class="bi bi-printer"></i> 
+                    You can print this receipt by clicking the "Print Receipt" button above or using Ctrl+P / Cmd+P
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @media print {
+        .card-footer, .alert:last-child {
+            display: none;
+        }
+        body {
+            padding: 0;
+            margin: 0;
+        }
+        .card {
+            box-shadow: none !important;
+            border: 1px solid #dee2e6 !important;
+        }
+    }
+</style>
+{% endblock %}

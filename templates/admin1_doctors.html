@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Doctors - Private Hospital Clinic{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="mb-4 fw-bold">
+        <i class="bi bi-stethoscope"></i> Manage Doctors
+    </h1>
+    <div class="mb-3">
+        <a href="javascript:history.back()" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+        <a href="/admin1/branches" class="btn btn-info">
+            <i class="bi bi-hospital"></i> Manage Branches
+        </a>
+    </div>
+    
+    <!-- Add Doctor Form -->
+    <div class="card shadow-lg mb-5">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="bi bi-person-plus"></i> Add New Doctor</h5>
+        </div>
+        <div class="card-body p-4">
+            <form method="POST">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="full_name" class="form-label fw-bold">Full Name *</label>
+                        <input type="text" class="form-control" id="full_name" name="full_name" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="email" class="form-label fw-bold">Email *</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="password" class="form-label fw-bold">Password *</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="phone" class="form-label fw-bold">Phone</label>
+                        <input type="tel" class="form-control" id="phone" name="phone">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="branch_id" class="form-label fw-bold">Branch *</label>
+                        <select class="form-control" id="branch_id" name="branch_id" required>
+                            <option value="">-- Select Branch --</option>
+                            {% for branch in branches %}
+                                <option value="{{ branch.id }}">{{ branch.name }}</option>
+                            {% endfor %}
+                        </select>
+                        {% if not branches %}
+                            <small class="text-danger">Please create a branch first <a href="/admin1/branches">here</a></small>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="specialization" class="form-label fw-bold">Specialization *</label>
+                        <input type="text" class="form-control" id="specialization" name="specialization" 
+                               placeholder="e.g., Cardiologist, Surgeon" required>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="license_number" class="form-label fw-bold">License Number *</label>
+                        <input type="text" class="form-control" id="license_number" name="license_number" 
+                               placeholder="e.g., MED-2025-001" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="availability" class="form-label fw-bold">Availability</label>
+                        <input type="text" class="form-control" id="availability" name="availability"
+                               placeholder="e.g., Monday-Friday 9AM-5PM">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary fw-bold">
+                    <i class="bi bi-check-circle"></i> Add Doctor
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Doctors List -->
+    <h3 class="fw-bold mb-4">Doctors in System ({{ doctors|length }})</h3>
+    {% if doctors %}
+        <div class="row g-4">
+            {% for doctor in doctors %}
+                <div class="col-md-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">{{ doctor.user.full_name }}</h5>
+                        </div>
+                        <div class="card-body">
+                            <p><strong><i class="bi bi-hospital"></i> Branch:</strong> {{ doctor.branch.name }}</p>
+                            <p><strong><i class="bi bi-briefcase"></i> Specialization:</strong> {{ doctor.specialization }}</p>
+                            <p><strong><i class="bi bi-card-text"></i> License:</strong> {{ doctor.license_number }}</p>
+                            <p><strong><i class="bi bi-clock"></i> Availability:</strong> {{ doctor.availability or 'Not specified' }}</p>
+                            <p><strong><i class="bi bi-envelope"></i> Email:</strong> {{ doctor.user.email }}</p>
+                            <p><strong><i class="bi bi-telephone"></i> Phone:</strong> {{ doctor.user.phone or 'Not provided' }}</p>
+                            <p class="small text-muted mb-3">Added: {{ doctor.created_at.strftime('%b %d, %Y') }}</p>
+                        </div>
+                        <div class="card-footer bg-light">
+                            <form method="POST" action="/admin1/doctors/{{ doctor.id }}/delete" style="display:inline;">
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this doctor?')">
+                                    <i class="bi bi-trash"></i> Delete
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle"></i> No doctors added yet. Use the form above to add your first doctor.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,270 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Patients - Private Hospital Clinic{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="mb-4 fw-bold">
+        <i class="bi bi-people"></i> Manage Patients
+    </h1>
+    <a href="javascript:history.back()" class="btn btn-outline-secondary mb-3">
+        <i class="bi bi-arrow-left"></i> Back
+    </a>
+    
+    <!-- Add Patient Form -->
+    <div class="card shadow-lg mb-5">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0"><i class="bi bi-person-plus"></i> Add New Patient</h5>
+        </div>
+        <div class="card-body p-4">
+            <form method="POST">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="full_name" class="form-label fw-bold">Full Name *</label>
+                        <input type="text" class="form-control" id="full_name" name="full_name" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="email" class="form-label fw-bold">Email *</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label for="password" class="form-label fw-bold">Password *</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label for="phone" class="form-label fw-bold">Phone</label>
+                        <input type="tel" class="form-control" id="phone" name="phone">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label for="age" class="form-label fw-bold">Age</label>
+                        <input type="number" class="form-control" id="age" name="age" min="1" max="150">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label for="gender" class="form-label fw-bold">Gender</label>
+                        <select class="form-control" id="gender" name="gender">
+                            <option value="">Select</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="doctor_id" class="form-label fw-bold">Assign Doctor (Optional)</label>
+                        <select class="form-control" id="doctor_id" name="doctor_id">
+                            <option value="">-- No Doctor Assignment --</option>
+                            {% for doctor in doctors %}
+                                <option value="{{ doctor.id }}">Dr. {{ doctor.user.full_name }} - {{ doctor.specialization }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12 mb-3">
+                        <label for="address" class="form-label fw-bold">Address</label>
+                        <input type="text" class="form-control" id="address" name="address">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label for="medical_history" class="form-label fw-bold">Medical History</label>
+                    <textarea class="form-control" id="medical_history" name="medical_history" rows="3"></textarea>
+                </div>
+                
+                <!-- Payment Information Section -->
+                <hr class="my-4">
+                <h5 class="fw-bold mb-4">
+                    <i class="bi bi-credit-card"></i> Payment Information
+                </h5>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="payment_method" class="form-label fw-bold">Payment Method *</label>
+                        <select class="form-control" id="payment_method" name="payment_method" required>
+                            <option value="">-- Select Payment Method --</option>
+                            <option value="cash">Cash</option>
+                            <option value="card">Credit/Debit Card</option>
+                            <option value="upi">UPI</option>
+                            <option value="online">Online Transfer</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="consultation_fee" class="form-label fw-bold">Consultation Fee (₹) *</label>
+                        <input type="number" class="form-control" id="consultation_fee" name="consultation_fee" 
+                               placeholder="Enter consultation fee" step="0.01" min="0" required>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="payment_status" class="form-label fw-bold">Payment Status *</label>
+                        <select class="form-control" id="payment_status" name="payment_status" required>
+                            <option value="pending">Pending</option>
+                            <option value="completed">Completed</option>
+                            <option value="failed">Failed</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="transaction_id" class="form-label fw-bold">Transaction ID (Optional)</label>
+                        <input type="text" class="form-control" id="transaction_id" name="transaction_id" 
+                               placeholder="Enter transaction ID if available">
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <label for="payment_notes" class="form-label fw-bold">Payment Notes (Optional)</label>
+                    <textarea class="form-control" id="payment_notes" name="payment_notes" rows="2" 
+                              placeholder="Add any payment-related notes..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-success fw-bold">
+                    <i class="bi bi-check-circle"></i> Add Patient
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Patients List -->
+    <h3 class="fw-bold mb-4">Patients in System ({{ patients|length }})</h3>
+    {% if patients %}
+        <!-- Bulk Delete Controls -->
+        <div class="alert alert-info d-none mb-4" id="bulk-delete-alert">
+            <div class="d-flex justify-content-between align-items-center">
+                <span>
+                    <strong id="selected-count">0</strong> patients selected
+                </span>
+                <button type="button" class="btn btn-danger btn-sm" onclick="bulkDeletePatients()">
+                    <i class="bi bi-trash"></i> Delete Selected
+                </button>
+            </div>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>
+                            <input type="checkbox" id="select-all" onchange="selectAllPatients(this)">
+                        </th>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Assigned Doctor</th>
+                        <th>Tokens</th>
+                        <th>Added</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for patient in patients %}
+                        <tr>
+                            <td>
+                                <input type="checkbox" class="patient-checkbox" value="{{ patient.id }}" onchange="updateBulkDeleteStatus()">
+                            </td>
+                            <td><strong>{{ loop.index }}</strong></td>
+                            <td><strong>{{ patient.user.full_name }}</strong></td>
+                            <td>{{ patient.user.email }}</td>
+                            <td>{{ patient.user.phone or '-' }}</td>
+                            <td>
+                                {% if patient.doctors %}
+                                    {% for doctor in patient.doctors %}
+                                        <span class="badge bg-primary">Dr. {{ doctor.user.full_name }}</span>
+                                    {% endfor %}
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if patient.tokens %}
+                                    {% for token in patient.tokens %}
+                                        <span class="badge bg-success">{{ token.token_number }}</span>
+                                    {% endfor %}
+                                {% else %}
+                                    <span class="text-muted">No tokens</span>
+                                {% endif %}
+                            </td>
+                            <td><small>{{ patient.created_at.strftime('%b %d, %Y') }}</small></td>
+                            <td>
+                                <form method="POST" action="/admin2/patients/{{ patient.id }}/delete" style="display:inline;">
+                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this patient? All appointment tokens will also be deleted.')">
+                                        <i class="bi bi-trash"></i> Delete
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle"></i> No patients added yet. Use the form above to add your first patient.
+        </div>
+    {% endif %}
+</div>
+
+<script>
+    function selectAllPatients(checkbox) {
+        const checkboxes = document.querySelectorAll('.patient-checkbox');
+        checkboxes.forEach(cb => cb.checked = checkbox.checked);
+        updateBulkDeleteStatus();
+    }
+    
+    function updateBulkDeleteStatus() {
+        const checkboxes = document.querySelectorAll('.patient-checkbox:checked');
+        const bulkDeleteAlert = document.getElementById('bulk-delete-alert');
+        const selectedCount = document.getElementById('selected-count');
+        
+        selectedCount.textContent = checkboxes.length;
+        
+        if (checkboxes.length > 0) {
+            bulkDeleteAlert.classList.remove('d-none');
+        } else {
+            bulkDeleteAlert.classList.add('d-none');
+        }
+    }
+    
+    function bulkDeletePatients() {
+        const checkboxes = document.querySelectorAll('.patient-checkbox:checked');
+        
+        if (checkboxes.length === 0) {
+            alert('Please select at least one patient to delete.');
+            return;
+        }
+        
+        const patientCount = checkboxes.length;
+        const confirmed = confirm(
+            `Delete ${patientCount} patient(s)?\n\nThis action will:\n- Delete all selected patients\n- Remove all their appointment tokens\n- Delete their accounts\n\nThis cannot be undone.`
+        );
+        
+        if (!confirmed) {
+            return;
+        }
+        
+        // Collect patient IDs
+        const patientIds = Array.from(checkboxes).map(cb => cb.value);
+        
+        // Send POST request to delete patients
+        fetch('/admin2/patients/bulk-delete', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ patient_ids: patientIds })
+        })
+        .then(response => {
+            if (response.ok) {
+                location.reload();
+            } else {
+                alert('Error deleting patients. Please try again.');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error deleting patients. Please try again.');
+        });
+    }
+</script>
+{% endblock %}

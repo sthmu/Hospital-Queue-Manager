@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Private Hospital Clinic{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="mb-5 fw-bold">Welcome, {{ user.full_name }}! <span class="badge bg-info">{{ user.role|upper }}</span></h1>
+    
+    {% if user.role == 'admin1' %}
+        <!-- Admin1 Dashboard -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card text-center shadow-sm">
+                    <div class="card-body">
+                        <i class="bi bi-stethoscope display-4 text-primary mb-3"></i>
+                        <h5 class="card-title">Manage Doctors</h5>
+                        <p class="card-text text-muted">Add, view, and remove doctors</p>
+                        <a href="/admin1/doctors" class="btn btn-primary">
+                            <i class="bi bi-arrow-right"></i> Go
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> <strong>Admin1 Role:</strong> You can add doctors to the system, manage their profiles, and handle their availability.
+        </div>
+    
+    {% elif user.role == 'admin2' %}
+        <!-- Admin2 Dashboard -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card text-center shadow-sm">
+                    <div class="card-body">
+                        <i class="bi bi-people display-4 text-success mb-3"></i>
+                        <h5 class="card-title">Manage Patients</h5>
+                        <p class="card-text text-muted">Add and view patients</p>
+                        <a href="/admin2/patients" class="btn btn-success">
+                            <i class="bi bi-arrow-right"></i> Go
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center shadow-sm">
+                    <div class="card-body">
+                        <i class="bi bi-ticket-perforated display-4 text-warning mb-3"></i>
+                        <h5 class="card-title">Manage Tokens</h5>
+                        <p class="card-text text-muted">Issue appointment tokens</p>
+                        <a href="/admin2/tokens" class="btn btn-warning">
+                            <i class="bi bi-arrow-right"></i> Go
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> <strong>Admin2 Role:</strong> You can add patients, issue appointment tokens, and manage the patient database.
+        </div>
+    
+    {% elif user.role == 'patient' %}
+        <!-- Patient Dashboard -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card text-center shadow-sm">
+                    <div class="card-body">
+                        <i class="bi bi-calendar-plus display-4 text-primary mb-3"></i>
+                        <h5 class="card-title">Book Appointment</h5>
+                        <p class="card-text text-muted">Schedule with a doctor</p>
+                        <a href="/patient/book-appointment" class="btn btn-primary">
+                            <i class="bi bi-arrow-right"></i> Go
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center shadow-sm">
+                    <div class="card-body">
+                        <i class="bi bi-ticket display-4 text-success mb-3"></i>
+                        <h5 class="card-title">My Appointments</h5>
+                        <p class="card-text text-muted">View appointment tokens</p>
+                        <a href="/patient/tokens" class="btn btn-success">
+                            <i class="bi bi-arrow-right"></i> Go
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="alert alert-success">
+            <i class="bi bi-info-circle"></i> <strong>Patient:</strong> Book appointments with doctors or view your scheduled visits here.
+        </div>
+    
+    {% elif user.role == 'doctor' %}
+        <!-- Doctor Dashboard -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card text-center shadow-sm">
+                    <div class="card-body">
+                        <i class="bi bi-file-medical display-4 text-primary mb-3"></i>
+                        <h5 class="card-title">My Patients</h5>
+                        <p class="card-text text-muted">View assigned patients</p>
+                        <a href="/doctor/patients" class="btn btn-primary">
+                            <i class="bi bi-arrow-right"></i> Go
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="alert alert-primary">
+            <i class="bi bi-info-circle"></i> <strong>Doctor:</strong> View and manage your assigned patients here.
+        </div>
+    {% endif %}
+    
+    <!-- User Info Card -->
+    <div class="card mt-5 border-0 shadow-sm">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">Your Profile</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Full Name:</strong> {{ user.full_name }}</p>
+                    <p><strong>Email:</strong> {{ user.email }}</p>
+                    <p><strong>Role:</strong> <span class="badge bg-secondary">{{ user.role }}</span></p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Phone:</strong> {{ user.phone or 'Not provided' }}</p>
+                    <p><strong>Account Status:</strong> <span class="badge bg-success">Active</span></p>
+                    <p><strong>Member Since:</strong> {{ user.created_at.strftime('%B %d, %Y') }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

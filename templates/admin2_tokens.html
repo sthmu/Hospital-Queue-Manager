@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Patient Arrival Tracking - Private Hospital Clinic{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="mb-5 fw-bold">
+        <i class="bi bi-check2-square"></i> Patient Arrival Tracking (Admin2)
+    </h1>
+    <a href="javascript:history.back()" class="btn btn-outline-secondary mb-3">
+        <i class="bi bi-arrow-left"></i> Back
+    </a>
+    
+    <!-- Tokens/Arrival List -->
+    <h3 class="fw-bold mb-4">
+        <i class="bi bi-hourglass-split"></i> Pending Arrivals ({{ tokens|length }})
+    </h3>
+    {% if tokens %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Token #</th>
+                        <th>Patient Name</th>
+                        <th>Doctor</th>
+                        <th>Appointment Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for token in tokens %}
+                        <tr>
+                            <td><strong>{{ token.token_number }}</strong></td>
+                            <td>{{ token.patient.user.full_name }}</td>
+                            <td>
+                                {% if token.assigned_to %}
+                                    {{ token.assigned_to.full_name }}
+                                {% else %}
+                                    <em class="text-muted">Not Assigned</em>
+                                {% endif %}
+                            </td>
+                            <td>{{ token.appointment_date }}</td>
+                            <td>{{ token.appointment_time }}</td>
+                            <td>
+                                {% if token.status == 'issued' %}
+                                    <span class="badge bg-info">Pending</span>
+                                {% elif token.status == 'used' %}
+                                    <span class="badge bg-success">Arrived</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Cancelled</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if token.status == 'issued' %}
+                                    <form method="POST" action="{{ url_for('mark_patient_arrival', token_id=token.id) }}" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-success" 
+                                                onclick="return confirm('Mark {{ token.patient.user.full_name }} as arrived?')">
+                                            <i class="bi bi-check-circle"></i> Mark Arrived
+                                        </button>
+                                    </form>
+                                {% elif token.status == 'used' %}
+                                    <form method="POST" action="{{ url_for('delete_token', token_id=token.id) }}" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-danger" 
+                                                onclick="return confirm('Delete token {{ token.token_number }}?')">
+                                            <i class="bi bi-trash"></i> Delete
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <span class="text-muted">
+                                        <i class="bi bi-dash-circle"></i> Cancelled
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> No appointment tokens available. Tokens are automatically generated when patients are added.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

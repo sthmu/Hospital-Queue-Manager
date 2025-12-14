@@ -1,0 +1,234 @@
+{% extends 'base.html' %}
+
+{% block title %}Book Appointment - Private Hospital Clinic{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="mb-5 fw-bold">
+        <i class="bi bi-calendar-plus"></i> Book Appointment with Doctor
+    </h1>
+    <a href="javascript:history.back()" class="btn btn-outline-secondary mb-3">
+        <i class="bi bi-arrow-left"></i> Back
+    </a>
+    
+    {% if branches %}
+        <!-- Booking Form -->
+        <div class="card shadow-lg mb-5">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-stethoscope"></i> Schedule Your Appointment</h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="mb-4">
+                        <label for="branch_id" class="form-label fw-bold">Select Branch *</label>
+                        <select class="form-control" id="branch_id" name="branch_id" required onchange="updateDoctorsByBranch()">
+                            <option value="">-- Choose a Branch --</option>
+                            {% for branch in branches %}
+                                <option value="{{ branch.id }}" data-branch="{{ branch.name }}" data-location="{{ branch.location or '' }}" data-phone="{{ branch.phone or '' }}" data-email="{{ branch.email or '' }}">
+                                    {{ branch.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- Branch Info Display -->
+                    <div id="branch-info" class="alert alert-light d-none mb-4 border">
+                        <p class="mb-2"><strong><i class="bi bi-geo-alt"></i> Location:</strong> <span id="info-location"></span></p>
+                        <p class="mb-2"><strong><i class="bi bi-telephone"></i> Phone:</strong> <span id="info-phone"></span></p>
+                        <p class="mb-0"><strong><i class="bi bi-envelope"></i> Email:</strong> <span id="info-email"></span></p>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="doctor_id" class="form-label fw-bold">Select Doctor *</label>
+                        <select class="form-control" id="doctor_id" name="doctor_id" required onchange="updateDoctorInfo()">
+                            <option value="">-- Choose a Doctor (First Select Branch) --</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Doctor Info Display -->
+                    <div id="doctor-info" class="alert alert-info d-none mb-4">
+                        <p class="mb-2"><strong><i class="bi bi-briefcase"></i> Specialization:</strong> <span id="info-spec"></span></p>
+                        <p class="mb-2"><strong><i class="bi bi-clock"></i> Availability:</strong> <span id="info-avail"></span></p>
+                        <p class="mb-0"><strong><i class="bi bi-card-text"></i> License:</strong> <span id="info-license"></span></p>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="appointment_date" class="form-label fw-bold">Preferred Date *</label>
+                            <input type="date" class="form-control" id="appointment_date" name="appointment_date" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="appointment_time" class="form-label fw-bold">Preferred Time *</label>
+                            <input type="time" class="form-control" id="appointment_time" name="appointment_time" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="reason" class="form-label fw-bold">Reason for Appointment</label>
+                        <textarea class="form-control" id="reason" name="reason" rows="4" 
+                                  placeholder="Describe your symptoms or reason for visiting..."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary fw-bold btn-lg w-100">
+                        <i class="bi bi-check-circle"></i> Book Appointment
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Available Branches & Doctors -->
+        <h3 class="fw-bold mb-4">Available Branches & Doctors</h3>
+        
+        {% for branch in branches %}
+            {% if branch.doctors %}
+                <div class="mb-5">
+                    <div class="alert alert-light border-left-info p-3 mb-3">
+                        <h5 class="fw-bold mb-2">
+                            <i class="bi bi-hospital"></i> {{ branch.name }}
+                        </h5>
+                        {% if branch.location %}
+                            <small class="text-muted">
+                                <i class="bi bi-geo-alt"></i> {{ branch.location }}
+                            </small>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="row g-4">
+                        {% for doctor in branch.doctors %}
+                            <div class="col-md-6">
+                                <div class="card h-100 shadow-sm border-left-primary">
+                                    <div class="card-header bg-light">
+                                        <h5 class="mb-0">Dr. {{ doctor.user.full_name }}</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="mb-2">
+                                            <strong><i class="bi bi-briefcase"></i> Specialization:</strong><br>
+                                            {{ doctor.specialization }}
+                                        </p>
+                                        <p class="mb-2">
+                                            <strong><i class="bi bi-clock"></i> Availability:</strong><br>
+                                            {{ doctor.availability or 'Not specified' }}
+                                        </p>
+                                        <p class="mb-0">
+                                            <strong><i class="bi bi-telephone"></i> Contact:</strong><br>
+                                            {{ doctor.user.phone or 'Not provided' }}
+                                        </p>
+                                    </div>
+                                    <div class="card-footer bg-light">
+                                        <button class="btn btn-primary btn-sm w-100" onclick="selectDoctor({{ branch.id }}, {{ doctor.id }})">
+                                            <i class="bi bi-arrow-right"></i> Select Doctor
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+    {% else %}
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle"></i> <strong>No branches available at the moment.</strong>
+            <p class="mb-0">Please check back later or contact the clinic for assistance.</p>
+        </div>
+        <a href="/patient/tokens" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back to My Appointments
+        </a>
+    {% endif %}
+</div>
+
+<style>
+    .border-left-primary {
+        border-left: 4px solid #007bff !important;
+    }
+    
+    .border-left-info {
+        border-left: 4px solid #17a2b8 !important;
+    }
+    
+    .d-none {
+        display: none;
+    }
+</style>
+
+<script>
+    // Store branches and doctors data
+    const doctorsByBranch = {
+        {% for branch in branches %}
+            {{ branch.id }}: {
+                name: "{{ branch.name }}",
+                location: "{{ branch.location or 'Not specified' }}",
+                phone: "{{ branch.phone or 'Not provided' }}",
+                email: "{{ branch.email or 'Not provided' }}",
+                doctors: [
+                    {% for doctor in branch.doctors %}
+                        {
+                            id: {{ doctor.id }},
+                            name: "Dr. {{ doctor.user.full_name }}",
+                            specialization: "{{ doctor.specialization }}",
+                            availability: "{{ doctor.availability or 'Not specified' }}",
+                            license: "{{ doctor.license_number }}"
+                        }{{ "," if not loop.last else "" }}
+                    {% endfor %}
+                ]
+            }{{ "," if not loop.last else "" }}
+        {% endfor %}
+    };
+    
+    function updateDoctorsByBranch() {
+        const branchId = document.getElementById('branch_id').value;
+        const doctorSelect = document.getElementById('doctor_id');
+        const branchInfo = document.getElementById('branch-info');
+        const doctorInfo = document.getElementById('doctor-info');
+        
+        doctorSelect.innerHTML = '<option value="">-- Choose a Doctor --</option>';
+        doctorInfo.classList.add('d-none');
+        
+        if (branchId && doctorsByBranch[branchId]) {
+            const branch = doctorsByBranch[branchId];
+            
+            // Show branch info
+            document.getElementById('info-location').textContent = branch.location;
+            document.getElementById('info-phone').textContent = branch.phone;
+            document.getElementById('info-email').textContent = branch.email;
+            branchInfo.classList.remove('d-none');
+            
+            // Populate doctors
+            branch.doctors.forEach(doctor => {
+                const option = document.createElement('option');
+                option.value = doctor.id;
+                option.setAttribute('data-specialization', doctor.specialization);
+                option.setAttribute('data-availability', doctor.availability);
+                option.setAttribute('data-license', doctor.license);
+                option.textContent = doctor.name + ' - ' + doctor.specialization;
+                doctorSelect.appendChild(option);
+            });
+        } else {
+            branchInfo.classList.add('d-none');
+        }
+    }
+    
+    function updateDoctorInfo() {
+        const select = document.getElementById('doctor_id');
+        const option = select.options[select.selectedIndex];
+        const infoDiv = document.getElementById('doctor-info');
+        
+        if (option.value) {
+            document.getElementById('info-spec').textContent = option.getAttribute('data-specialization');
+            document.getElementById('info-avail').textContent = option.getAttribute('data-availability') || 'Not specified';
+            document.getElementById('info-license').textContent = option.getAttribute('data-license');
+            infoDiv.classList.remove('d-none');
+        } else {
+            infoDiv.classList.add('d-none');
+        }
+    }
+    
+    function selectDoctor(branchId, doctorId) {
+        document.getElementById('branch_id').value = branchId;
+        updateDoctorsByBranch();
+        document.getElementById('doctor_id').value = doctorId;
+        updateDoctorInfo();
+        document.querySelector('form').scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+{% endblock %}

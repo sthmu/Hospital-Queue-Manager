@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}My Appointments - Private Hospital Clinic{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="mb-5 fw-bold">
+        <i class="bi bi-calendar-check"></i> My Appointment Tokens
+    </h1>
+    
+    {% if tokens %}
+        <div class="row g-4">
+            {% for token in tokens %}
+                <div class="col-md-6">
+                    <div class="card shadow-sm h-100 border-left-primary">
+                        <div class="card-header bg-light">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">Token #{{ token.token_number }}</h5>
+                                {% if token.status == 'issued' %}
+                                    <span class="badge bg-info">Issued</span>
+                                {% elif token.status == 'used' %}
+                                    <span class="badge bg-success">Used</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Cancelled</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p class="mb-2">
+                                <strong><i class="bi bi-calendar-event"></i> Appointment Date:</strong><br>
+                                <span class="display-6 text-primary">{{ token.appointment_date }}</span>
+                            </p>
+                            <p class="mb-3">
+                                <strong><i class="bi bi-clock"></i> Time:</strong><br>
+                                <span class="fs-5">{{ token.appointment_time }}</span>
+                            </p>
+                            {% if token.notes %}
+                                <p class="mb-3">
+                                    <strong><i class="bi bi-sticky"></i> Notes:</strong><br>
+                                    <small class="text-muted">{{ token.notes }}</small>
+                                </p>
+                            {% endif %}
+                            
+                            <!-- Payment Status -->
+                            {% if token.payment %}
+                                <div class="alert alert-success py-2 px-3 mb-0">
+                                    <i class="bi bi-check-circle"></i>
+                                    <small><strong>Payment Status:</strong> {{ token.payment.status|title }}</small><br>
+                                    <small class="text-muted">Completed on: {{ token.payment.payment_date.strftime('%b %d, %Y at %I:%M %p') }}</small><br>
+                                    <small class="text-muted">Amount: ₹{{ token.payment.amount }}</small><br>
+                                    <small class="text-muted">Method: {{ token.payment.payment_method|title }}</small><br>
+                                    <small class="text-muted">Transaction ID: {{ token.payment.transaction_id }}</small>
+                                </div>
+                            {% else %}
+                                <a href="/patient/payment/{{ token.id }}" class="btn btn-warning btn-sm w-100">
+                                    <i class="bi bi-credit-card"></i> Make Payment
+                                </a>
+                            {% endif %}
+                        </div>
+                        <div class="card-footer bg-light text-muted small">
+                            <i class="bi bi-clock-history"></i> Issued on: {{ token.created_at.strftime('%b %d, %Y at %I:%M %p') }}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <div class="alert alert-success mt-5">
+            <i class="bi bi-check-circle"></i> <strong>Appointment Instructions:</strong>
+            <ul class="mb-0 mt-2">
+                <li>Arrive 15 minutes before your appointment time</li>
+                <li>Bring your ID and insurance card</li>
+                <li>Follow all pre-appointment instructions provided</li>
+                <li>If you need to cancel, contact the clinic immediately</li>
+            </ul>
+        </div>
+    {% else %}
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle"></i> <strong>No appointments scheduled yet.</strong><br>
+            Contact the clinic to schedule an appointment or wait for the admin to issue you an appointment token.
+        </div>
+        <div class="card mt-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Contact Information</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Phone:</strong> 555-CLINIC (555-254-6242)</p>
+                <p><strong>Email:</strong> appointments@clinic.com</p>
+                <p><strong>Hours:</strong> Monday - Friday, 9AM - 5PM</p>
+                <p><strong>Location:</strong> 123 Medical Center Drive, City, State 12345</p>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .border-left-primary {
+        border-left: 4px solid #007bff !important;
+    }
+</style>
+{% endblock %}
